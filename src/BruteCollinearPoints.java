@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+
 /******************************************************************************
  *  BruteCollinearPoints.java                         *** STUDENT FILE ***
  *
@@ -31,6 +34,7 @@
 public class BruteCollinearPoints {
 
     // TODO: add your instance variables here
+    ArrayList<LineSegment> found;
 
     /**
      * Finds all line segments containing 4 points.
@@ -39,23 +43,50 @@ public class BruteCollinearPoints {
      * @throws IllegalArgumentException if points is null, contains null,
      *         or contains a repeated point
      */
-    public BruteCollinearPoints(Point[] points) {
-        // TODO
+    public BruteCollinearPoints(Point[] points) throws IllegalArgumentException{
+        if (points == null) throw new IllegalArgumentException("array is null");
+        for (int i = 0; i < points.length; ++i)
+            if (points[i] == null) throw new IllegalArgumentException("an element is null");
+
+        Point[] pointsSorted = Arrays.copyOf(points, points.length);
+        Arrays.sort(pointsSorted);
+
+        int n = pointsSorted.length;
+        for (int i = 1; i < n; ++i) {
+            if (pointsSorted[i].equalTo(pointsSorted[i - 1])) throw new IllegalArgumentException("repeated element");
+        }
+
+        found = new ArrayList<>();
+        for (int i = 0; i < n; ++i) {
+            for (int j = i+1; j < n; ++j) {
+                double sij = pointsSorted[i].slopeTo(pointsSorted[j]);
+                for (int k = j+1; k < n; ++k) {
+                    if (pointsSorted[i].slopeTo(pointsSorted[k]) != sij) continue;
+                    for (int l = k+1; l < n; ++l) {
+                        if (pointsSorted[i].slopeTo(pointsSorted[l]) == sij) {
+                            found.add(new LineSegment(pointsSorted[i], pointsSorted[l]));
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
      * Returns the number of line segments.
      */
     public int numberOfSegments() {
-        // TODO: replace this line with your code
-        return 0;
+        return found.size();
     }
 
     /**
      * Returns the line segments, each one exactly once.
      */
     public LineSegment[] segments() {
-        // TODO: replace this line with your code
-        return new LineSegment[0];
+        int size = numberOfSegments();
+        LineSegment[] out = new LineSegment[size];
+
+        for (int i = 0; i < size; ++i) out[i] = found.get(i);
+        return out;
     }
 }
