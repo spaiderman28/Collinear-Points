@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 /******************************************************************************
  *  FastCollinearPoints.java                          *** STUDENT FILE ***
  *
@@ -53,7 +55,31 @@ public class FastCollinearPoints {
      *         or contains a repeated point
      */
     public FastCollinearPoints(Point[] points) {
-        // TODO
+        if (points == null) throw new IllegalArgumentException("array is null");
+        for (int i = 0; i < points.length; ++i)
+            if (points[i] == null) throw new IllegalArgumentException("an element is null");
+
+        Point[] pointsSorted = Arrays.copyOf(points, points.length);
+        Arrays.sort(pointsSorted);
+
+        int n = pointsSorted.length;
+        for (int i = 1; i < n; ++i) {
+            if (pointsSorted[i].equalTo(pointsSorted[i - 1])) throw new IllegalArgumentException("repeated element");
+        }
+
+        for (int i = 0; i < n; ++i) {
+            Point p = pointsSorted[i];
+            Point[] pSlopeSorted = Arrays.copyOf(pointsSorted, n);
+            Arrays.sort(pSlopeSorted, p.slopeOrder());
+
+            double prev = p.slopeTo(pSlopeSorted[1]);
+            int count = 0;
+            for (int j = 1; j < n; ++j) {
+                if (p.compareTo(pSlopeSorted[j]) > 0) continue;
+                if (p.slopeTo(pSlopeSorted[j]) == prev) ++count;
+
+            }
+        }
     }
 
     /**
