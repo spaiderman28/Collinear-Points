@@ -1,3 +1,5 @@
+import javax.sound.sampled.Line;
+import java.util.ArrayList;
 import java.util.Arrays;
 
 /******************************************************************************
@@ -45,7 +47,7 @@ import java.util.Arrays;
  ******************************************************************************/
 public class FastCollinearPoints {
 
-    // TODO: add your instance variables here
+    ArrayList<LineSegment> lines;
 
     /**
      * Finds all maximal line segments containing 4 or more points.
@@ -67,18 +69,32 @@ public class FastCollinearPoints {
             if (pointsSorted[i].equalTo(pointsSorted[i - 1])) throw new IllegalArgumentException("repeated element");
         }
 
+        lines = new ArrayList<LineSegment>();
         for (int i = 0; i < n; ++i) {
+            if (n < 2) break;
             Point p = pointsSorted[i];
             Point[] pSlopeSorted = Arrays.copyOf(pointsSorted, n);
             Arrays.sort(pSlopeSorted, p.slopeOrder());
 
             double prev = p.slopeTo(pSlopeSorted[1]);
-            int count = 0;
-            for (int j = 1; j < n; ++j) {
-                if (p.compareTo(pSlopeSorted[j]) > 0) continue;
-                if (p.slopeTo(pSlopeSorted[j]) == prev) ++count;
+            int left = 1;
+            while (left < n-1) {
+                int right = left + 1;
+                double slope = p.slopeTo(pSlopeSorted[left]);
 
+                while (right < n && slope == p.slopeTo(pSlopeSorted[right])) {
+                    ++right;
+                }
+
+                if (right - left >= 3 && p.compareTo(pSlopeSorted[left]) < 0) {
+                    lines.add(new LineSegment(p, pSlopeSorted[right-1]));
+                }
+
+                left = right;
             }
+
+
+
         }
     }
 
@@ -86,15 +102,17 @@ public class FastCollinearPoints {
      * Returns the number of line segments.
      */
     public int numberOfSegments() {
-        // TODO: replace this line with your code
-        return 0;
+        return lines.size();
     }
 
     /**
      * Returns the line segments, each one exactly once.
      */
     public LineSegment[] segments() {
-        // TODO: replace this line with your code
-        return new LineSegment[0];
+        int size = numberOfSegments();
+        LineSegment[] out = new LineSegment[size];
+
+        for (int i = 0; i < size; ++i) out[i] = lines.get(i);
+        return out;
     }
 }
